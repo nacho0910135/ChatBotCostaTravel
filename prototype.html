@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CostaTravel CR - Asistente virtual</title>
+  <style>
+    :root {
+      --navy: #0c3154;
+      --navy-2: #164b72;
+      --blue: #166ec6;
+      --bg: #f2f6fb;
+      --line: #d8e1ea;
+      --text: #17324d;
+      --warn: #fff6df;
+      --gold: #f9bd2e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--text);
+      font: 14px/1.45 Arial, Helvetica, sans-serif;
+      background: #fff;
+    }
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+    }
+    aside {
+      background: var(--navy);
+      color: #fff;
+      padding: 30px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 800;
+    }
+    h1, h2, p { margin: 0; }
+    .brand h1 { font-size: 23px; line-height: 1; color: #fff; }
+    .brand p { opacity: .78; font-size: 12px; margin-top: 4px; }
+    .label {
+      color: #93b8d4;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .quick {
+      width: 100%;
+      min-height: 42px;
+      margin: 6px 0;
+      padding: 0 14px;
+      border: 1px solid #5b84a5;
+      border-radius: 8px;
+      color: #fff;
+      background: var(--navy-2);
+      text-align: left;
+      cursor: pointer;
+    }
+    .privacy {
+      margin-top: auto;
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--navy-2);
+    }
+    .privacy h2 { font-size: 15px; color: #fff; margin-bottom: 8px; }
+    .privacy p { color: #d7e8f5; font-size: 12px; }
+    main {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-width: 0;
+    }
+    header {
+      min-height: 74px;
+      padding: 22px 38px 12px;
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 20px;
+      background: #fff;
+    }
+    header h2 { font-size: 28px; line-height: 1.05; }
+    header p { color: #66788a; font-size: 13px; }
+    .status {
+      padding: 8px 16px;
+      border-radius: 999px;
+      color: #16815b;
+      background: #e7f7f0;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #22b573;
+    }
+    .chat {
+      background: var(--bg);
+      padding: 22px 40px;
+      overflow: auto;
+    }
+    .session {
+      text-align: center;
+      color: #8b9aaa;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .row {
+      display: flex;
+      gap: 12px;
+      margin: 18px 0;
+      align-items: flex-start;
+    }
+    .row.user { justify-content: flex-end; }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #fff;
+      background: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .bubble {
+      max-width: 760px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 2px #22334418;
+    }
+    .user .bubble {
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+      min-width: min(520px, 70%);
+      text-align: center;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-left: 4px solid var(--gold);
+      background: var(--warn);
+      color: #7c5a10;
+      font-size: 12px;
+    }
+    .source {
+      margin-top: 12px;
+      color: #7a8a99;
+      font-size: 12px;
+    }
+    .actions { display: flex; gap: 8px; margin-top: 14px; }
+    .small {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    form {
+      display: grid;
+      grid-template-columns: 1fr 44px;
+      gap: 8px;
+      padding: 18px 38px 28px;
+      background: #fff;
+    }
+    input {
+      min-height: 44px;
+      border: 1px solid #b9c7d4;
+      border-radius: 8px;
+      padding: 0 16px;
+      color: var(--text);
+    }
+    form button {
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      aside { padding: 18px; gap: 18px; }
+      .privacy { margin-top: 0; }
+      header, .chat, form { padding-left: 18px; padding-right: 18px; }
+      header { flex-direction: column; }
+      .bubble, .user .bubble { max-width: 100%; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo">CR</div>
+        <div>
+          <h1>CostaTravel CR</h1>
+          <p>Asistente virtual</p>
+        </div>
+      </div>
+      <nav aria-label="Consultas rapidas">
+        <div class="label">Consultas rapidas</div>
+        <button class="quick" type="button">Paquetes disponibles</button>
+        <button class="quick" type="button">Solicitar una cotizacion</button>
+        <button class="quick" type="button">Requisitos de viaje</button>
+        <button class="quick" type="button">Politicas de cancelacion</button>
+        <button class="quick" type="button">Hablar con una persona</button>
+      </nav>
+      <section class="privacy">
+        <h2>Proteccion de datos</h2>
+        <p>No comparta numeros completos de tarjeta, pasaporte ni datos privados de otras personas.</p>
+      </section>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <h2>Planifique su proximo viaje</h2>
+          <p>Informacion inicial sobre paquetes, politicas y requisitos generales.</p>
+        </div>
+        <div class="status">IA con Ollama</div>
+      </header>
+      <section class="chat" id="chat" aria-live="polite">
+        <p class="session">Sesion con agente IA local - Ollama</p>
+        <div class="row">
+          <div class="avatar">CR</div>
+          <div class="bubble">Hola. Soy el asistente virtual de CostaTravel CR. Puedo orientarle sobre paquetes, cotizaciones, politicas y requisitos generales de viaje.</div>
+        </div>
+      </section>
+      <form id="form">
+        <input id="message" autocomplete="off" placeholder="Escriba su consulta aqui..." aria-label="Consulta">
+        <button aria-label="Enviar">></button>
+      </form>
+    </main>
+  </div>
+  <script>
+    const chat = document.querySelector("#chat");
+    const form = document.querySelector("#form");
+    const input = document.querySelector("#message");
+    const quick = document.querySelectorAll(".quick");
+    const sessionId = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+
+    function addMessage(kind, text, extra = {}) {
+      const row = document.createElement("div");
+      row.className = `row ${kind}`;
+      row.innerHTML = kind === "user" ? `<div class="bubble"></div>` : `<div class="avatar">CR</div><div class="bubble"></div>`;
+      row.querySelector(".bubble").textContent = text;
+      if (extra.notice) row.querySelector(".bubble").insertAdjacentHTML("beforeend", `<div class="notice">${extra.notice}</div>`);
+      if (extra.source) row.querySelector(".bubble").insertAdjacentHTML("beforeend", `<div class="source">${extra.source}</div>`);
+      if (extra.actions) row.querySelector(".bubble").insertAdjacentHTML("beforeend", `<div class="actions">${extra.actions.map(a => `<button class="small" type="button">${a}</button>`).join("")}</div>`);
+      chat.append(row);
+      chat.scrollTop = chat.scrollHeight;
+      return row;
+    }
+
+    async function send(text) {
+      if (!text.trim()) return;
+      addMessage("user", text);
+      const waiting = addMessage("bot", "Pensando con Ollama...");
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: text, sessionId })
+        });
+        const bot = await res.json();
+        waiting.querySelector(".bubble").textContent = bot.answer;
+        if (bot.source) waiting.querySelector(".bubble").insertAdjacentHTML("beforeend", `<div class="source">${bot.source}</div>`);
+        waiting.querySelector(".bubble").insertAdjacentHTML("beforeend", `<div class="source">Modelo: ${bot.model || "Ollama local"}</div>`);
+      } catch {
+        waiting.querySelector(".bubble").textContent = "No pude conectar con el servidor IA. Ejecute: python server.py y abra http://localhost:8000/prototype.html";
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      send(input.value);
+      input.value = "";
+    });
+    quick.forEach(button => button.addEventListener("click", () => send(button.textContent)));
+  </script>
+</body>
+</html>
