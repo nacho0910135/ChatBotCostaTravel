@@ -14,33 +14,56 @@ MODEL = os.environ.get("OLLAMA_MODEL", "gemma4:latest")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434/api/chat")
 PORT = int(os.environ.get("PORT", "8000"))
 SESSIONS: dict[str, dict[str, object]] = {}
+KB_PATH = Path(__file__).with_name("knowledge_base.json")
 
-KNOWLEDGE = """
-CostaTravel CR es una agencia de viajes en Costa Rica. Servicios: paquetes
-nacionales e internacionales, vuelos, alojamiento, visitas guiadas, alquiler de
-vehiculos y asesoria inicial. No procesa pagos, no emite boletos y no confirma
-reservas por chat sin validacion humana.
 
-Paquetes de demostracion:
-- Cancun: playa, hotel y tours opcionales. Precio y disponibilidad sujetos a confirmacion.
-- La Fortuna: volcan, aguas termales y aventura.
-- Manuel Antonio: playa, parque nacional y hospedaje.
-- Guanacaste: playa, descanso y tours familiares.
+def load_kb() -> dict[str, object]:
+    return json.loads(KB_PATH.read_text(encoding="utf-8"))
 
-Orientacion general para Bogota, Colombia:
-- Zonas de alojamiento sugeridas para turismo: Chapinero, Zona T/Parque 93, Usaquen y La Candelaria si desea estar cerca del centro historico.
-- Actividades habituales: Monserrate, La Candelaria, Museo del Oro, Museo Botero, Usaquen, tour gastronomico y excursion a la Catedral de Sal de Zipaquira.
-- Para paquete completo, ofrecer vuelos, alojamiento y tours. Recomendar confirmar presupuesto, cantidad de viajeros y estilo de hotel.
-- Para vuelos, indicar que se puede orientar con fecha y destino, pero precio y disponibilidad requieren confirmacion humana.
 
-Politicas: pagos, cambios, cancelaciones, cuotas y reembolsos dependen del
-proveedor y paquete. Nunca solicites numeros completos de tarjeta, pasaporte ni
-datos privados de terceros.
+def source_line(kb: dict[str, object], source_id: str | None) -> str:
+    for source in kb["sources"]:
+        if source["id"] == source_id:
+            return f"Fuente: {source['institution']} - {source['title']} ({source['reviewed_at']})."
+    return "Fuente: base de conocimiento CostaTravel CR."
 
-Requisitos migratorios y sanitarios: siempre son referenciales. Pide
-nacionalidad, origen, destino, escalas y fecha aproximada cuando falten datos.
-Recomienda verificar con DGME, autoridad consular, Ministerio de Salud u OMS.
-"""
+
+def build_knowledge(kb: dict[str, object]) -> str:
+    packages = "\n".join(
+        "- {title} ({destination}, {country}): {style}, {price_usd_per_person} {currency} por persona. Incluye: {includes}. Vigente hasta {valid_until}. {source}".format(
+            includes=", ".join(package["includes"]),
+            source=source_line(kb, package["source_id"]),
+            **{key: value for key, value in package.items() if key != "includes"},
+        )
+        for package in kb["packages"]
+    )
+    policies = "\n".join(
+        f"- {policy['category']}: {policy['text']} {source_line(kb, policy['source_id'])}"
+        for policy in kb["policies"]
+    )
+    requirements = "\n".join(
+        f"- {item['country']}: {item['text']} {source_line(kb, item['source_id'])}"
+        for item in kb["requirements"]
+    )
+    return f"""
+{kb['business']['name']}: {kb['business']['description']}
+Limites: {' '.join(kb['business']['limits'])}
+
+Paquetes:
+{packages}
+
+Politicas:
+{policies}
+
+Requisitos:
+{requirements}
+
+Orientacion general para Bogota: alojamientos sugeridos en Chapinero, Zona T/Parque 93, Usaquen y La Candelaria. Actividades: Monserrate, Museo del Oro, Museo Botero, tour gastronomico y Catedral de Sal de Zipaquira.
+""".strip()
+
+
+KB = load_kb()
+KNOWLEDGE = build_knowledge(KB)
 
 SYSTEM_PROMPT = f"""
 Eres el asistente virtual de CostaTravel CR. Responde en espanol claro, breve y
@@ -99,7 +122,49 @@ def ask_ollama(message: str, rule_result: dict[str, object], history: list[dict[
     return data.get("message", {}).get("content", "").strip() or str(rule_result["answer"])
 
 
+def country_for(destination: str | None) -> str | None:
+    for package in KB["packages"]:
+        if destination and package["destination"].lower() == destination.lower():
+            return package["country"]
+    return {"Bogota": "Colombia", "Colombia": "Colombia", "Cancun": "Mexico"}.get(destination or "")
+
+
+def direct_answer(rule_result: dict[str, object]) -> tuple[str, str | None]:
+    context = rule_result["context"]
+    intent = rule_result["intent"]
+    trip = ", ".join(
+        part
+        for part in [
+            f"destino {context['destination']}" if context.get("destination") else "",
+            f"fecha {context['travel_date'] or context['month']}" if (context.get("travel_date") or context.get("month")) else "",
+            f"{context['travelers']} personas" if context.get("travelers") else "",
+            f"servicios: {context['preferences']}" if context.get("preferences") else "",
+        ]
+        if part
+    )
+    prefix = f"Para su viaje ({trip}), " if trip else ""
+
+    if intent == "consultar_politica":
+        text = " ".join(policy["text"] for policy in KB["policies"])
+        return f"{prefix}{text}", source_line(KB, "src-policies")
+
+    if intent in {"consultar_requisito_migratorio", "consultar_requisito_sanitario"}:
+        country = country_for(context.get("destination")) or "el pais de destino"
+        item = next((item for item in KB["requirements"] if item["country"] == country), None)
+        source = source_line(KB, item["source_id"] if item else "src-dgme")
+        text = item["text"] if item else "Verifique requisitos migratorios y sanitarios con la autoridad oficial antes del viaje."
+        return f"{prefix}{text}", source
+
+    return str(rule_result["answer"]), rule_result.get("source")
+
+
 class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self) -> None:
+        if self.path == "/knowledge":
+            self.send_json(KB)
+            return
+        super().do_GET()
+
     def do_POST(self) -> None:
         if self.path != "/chat":
             self.send_error(404)
@@ -121,8 +186,16 @@ class Handler(SimpleHTTPRequestHandler):
         rule_result = respond(message, context)
         intent = rule_result["intent"]
         history.append({"role": "usuario", "content": message})
-        if intent in {"solicitud_restringida", "fuera_de_alcance", "consultar_reserva"}:
-            answer = str(rule_result["answer"])
+        if intent in {
+            "solicitud_restringida",
+            "fuera_de_alcance",
+            "consultar_reserva",
+            "handoff_confirmado",
+            "consultar_politica",
+            "consultar_requisito_migratorio",
+            "consultar_requisito_sanitario",
+        }:
+            answer, source = direct_answer(rule_result)
         else:
             try:
                 answer = ask_ollama(message, rule_result, history)
@@ -136,7 +209,7 @@ class Handler(SimpleHTTPRequestHandler):
             {
                 "answer": answer,
                 "intent": intent,
-                "source": rule_result.get("source"),
+                "source": source if "source" in locals() else rule_result.get("source"),
                 "model": MODEL,
             }
         )

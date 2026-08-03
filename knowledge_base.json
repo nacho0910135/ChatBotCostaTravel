@@ -1,0 +1,268 @@
+{
+  "business": {
+    "name": "CostaTravel CR",
+    "description": "Agencia de viajes ficticia en Costa Rica para paquetes nacionales e internacionales, vuelos, alojamiento, visitas guiadas, alquiler de vehiculos y asesoria inicial.",
+    "limits": [
+      "No procesa pagos por chat.",
+      "No emite boletos por chat.",
+      "No confirma reservas sin validacion humana.",
+      "No solicita tarjetas completas, pasaportes completos ni datos privados de terceros."
+    ]
+  },
+  "packages": [
+    {
+      "id": "pkg-cun-basic",
+      "destination": "Cancun",
+      "country": "Mexico",
+      "title": "Cancun Playa y Xcaret",
+      "style": "economico",
+      "includes": ["hotel 3 estrellas", "traslados compartidos", "dia libre de playa", "tour opcional a Xcaret"],
+      "price_usd_per_person": 820,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-bog-city",
+      "destination": "Bogota",
+      "country": "Colombia",
+      "title": "Bogota Historica y Zipaquira",
+      "style": "economico",
+      "includes": ["hotel 3 estrellas", "city tour", "Monserrate", "Catedral de Sal de Zipaquira"],
+      "price_usd_per_person": 690,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-fortuna-adventure",
+      "destination": "La Fortuna",
+      "country": "Costa Rica",
+      "title": "La Fortuna Aventura",
+      "style": "familiar",
+      "includes": ["hotel 3 estrellas", "aguas termales", "tour al volcan", "transporte turistico"],
+      "price_usd_per_person": 310,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-manuel-antonio",
+      "destination": "Manuel Antonio",
+      "country": "Costa Rica",
+      "title": "Manuel Antonio Playa y Parque",
+      "style": "familiar",
+      "includes": ["hotel 3 estrellas", "entrada al parque", "tour de playa", "transporte turistico"],
+      "price_usd_per_person": 280,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-costa-ballena",
+      "destination": "Costa Ballena",
+      "country": "Costa Rica",
+      "title": "Costa Ballena Naturaleza y Playa",
+      "style": "naturaleza",
+      "includes": ["hotel 3 estrellas", "tour a Uvita", "visita a Playa Ventanas", "avistamiento de ballenas sujeto a temporada"],
+      "price_usd_per_person": 340,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-cocles-caribe",
+      "destination": "Cocles",
+      "country": "Costa Rica",
+      "title": "Cocles Caribe Sur",
+      "style": "playa",
+      "includes": ["hotel 3 estrellas", "tour a Puerto Viejo", "visita a Playa Cocles", "alquiler de bicicleta por un dia"],
+      "price_usd_per_person": 295,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-santa-teresa-surf",
+      "destination": "Santa Teresa",
+      "country": "Costa Rica",
+      "title": "Santa Teresa Surf y Atardeceres",
+      "style": "playa",
+      "includes": ["hotel 3 estrellas", "clase grupal de surf", "tour de playas cercanas", "transporte turistico"],
+      "price_usd_per_person": 390,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-monteverde",
+      "destination": "Monteverde",
+      "country": "Costa Rica",
+      "title": "Monteverde Bosque Nuboso",
+      "style": "aventura",
+      "includes": ["hotel 3 estrellas", "puentes colgantes", "tour nocturno", "transporte turistico"],
+      "price_usd_per_person": 330,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-tortuguero",
+      "destination": "Tortuguero",
+      "country": "Costa Rica",
+      "title": "Tortuguero Canales y Naturaleza",
+      "style": "naturaleza",
+      "includes": ["lodge turistico", "tour en bote por canales", "visita al pueblo", "alimentacion parcial"],
+      "price_usd_per_person": 360,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-santiago-chile",
+      "destination": "Santiago",
+      "country": "Chile",
+      "title": "Santiago de Chile Ciudad y Andes",
+      "style": "ciudad",
+      "includes": ["hotel 3 estrellas", "city tour", "visita a mirador", "tour opcional a Valparaiso o vina"],
+      "price_usd_per_person": 760,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-buenos-aires",
+      "destination": "Buenos Aires",
+      "country": "Argentina",
+      "title": "Buenos Aires Cultura y Tango",
+      "style": "ciudad",
+      "includes": ["hotel 3 estrellas", "city tour", "show de tango", "visita a La Boca y Recoleta"],
+      "price_usd_per_person": 735,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    },
+    {
+      "id": "pkg-san-salvador",
+      "destination": "San Salvador",
+      "country": "El Salvador",
+      "title": "El Salvador Volcanes y Playas",
+      "style": "aventura",
+      "includes": ["hotel 3 estrellas", "city tour San Salvador", "Ruta de las Flores", "tour opcional a playa El Tunco"],
+      "price_usd_per_person": 590,
+      "currency": "USD",
+      "valid_until": "2026-12-15",
+      "source_id": "src-catalog"
+    }
+  ],
+  "policies": [
+    {
+      "id": "pol-cancel",
+      "category": "cancelacion",
+      "text": "Cancelaciones con 30 dias o mas pueden aplicar penalidad administrativa de 10%. Entre 15 y 29 dias puede retenerse hasta 50% segun proveedor. Con menos de 15 dias el reembolso depende de hotel, aerolinea y operador.",
+      "source_id": "src-policies"
+    },
+    {
+      "id": "pol-payment",
+      "category": "pago",
+      "text": "Para reservar se solicita deposito minimo ficticio de 30%. El saldo debe pagarse 30 dias antes del viaje. No se reciben numeros completos de tarjeta por chat.",
+      "source_id": "src-policies"
+    },
+    {
+      "id": "pol-change",
+      "category": "cambio",
+      "text": "Cambios de fecha, nombre o servicios estan sujetos a disponibilidad y penalidades del proveedor. Toda modificacion debe validarla una persona agente.",
+      "source_id": "src-policies"
+    }
+  ],
+  "requirements": [
+    {
+      "country": "Mexico",
+      "text": "Informacion referencial: verificar pasaporte vigente, requisitos migratorios segun nacionalidad, forma migratoria o permisos aplicables y condiciones sanitarias vigentes antes del viaje.",
+      "source_id": "src-mexico-consular"
+    },
+    {
+      "country": "Colombia",
+      "text": "Informacion referencial: verificar pasaporte o documento permitido segun nacionalidad, requisitos de ingreso, tiempo maximo de estadia y alertas sanitarias vigentes antes del viaje.",
+      "source_id": "src-colombia-consular"
+    },
+    {
+      "country": "Costa Rica",
+      "text": "Informacion referencial: verificar requisitos de ingreso, identificacion, permisos y alertas sanitarias vigentes con autoridades nacionales.",
+      "source_id": "src-dgme"
+    },
+    {
+      "country": "Chile",
+      "text": "Informacion referencial: verificar pasaporte vigente, requisitos de ingreso segun nacionalidad, permanencia permitida y condiciones sanitarias vigentes antes del viaje.",
+      "source_id": "src-chile-consular"
+    },
+    {
+      "country": "Argentina",
+      "text": "Informacion referencial: verificar documento o pasaporte permitido, requisitos migratorios segun nacionalidad, tiempo de estadia y alertas sanitarias vigentes.",
+      "source_id": "src-argentina-consular"
+    },
+    {
+      "country": "El Salvador",
+      "text": "Informacion referencial: verificar pasaporte vigente, requisitos de ingreso, permisos aplicables y condiciones sanitarias vigentes antes del viaje.",
+      "source_id": "src-salvador-consular"
+    }
+  ],
+  "sources": [
+    {
+      "id": "src-catalog",
+      "title": "Catalogo ficticio CostaTravel CR",
+      "institution": "CostaTravel CR",
+      "reviewed_at": "2026-08-03",
+      "url": "Documento interno ficticio"
+    },
+    {
+      "id": "src-policies",
+      "title": "Politicas internas ficticias de pago, cambios y cancelacion",
+      "institution": "CostaTravel CR",
+      "reviewed_at": "2026-08-03",
+      "url": "Documento interno ficticio"
+    },
+    {
+      "id": "src-dgme",
+      "title": "Direccion General de Migracion y Extranjeria",
+      "institution": "DGME Costa Rica",
+      "reviewed_at": "2026-08-03",
+      "url": "https://www.migracion.go.cr/"
+    },
+    {
+      "id": "src-mexico-consular",
+      "title": "Autoridad consular de Mexico",
+      "institution": "Consulado o embajada de Mexico",
+      "reviewed_at": "2026-08-03",
+      "url": "Fuente oficial a verificar por nacionalidad"
+    },
+    {
+      "id": "src-colombia-consular",
+      "title": "Autoridad consular de Colombia",
+      "institution": "Consulado o embajada de Colombia",
+      "reviewed_at": "2026-08-03",
+      "url": "Fuente oficial a verificar por nacionalidad"
+    },
+    {
+      "id": "src-chile-consular",
+      "title": "Autoridad consular de Chile",
+      "institution": "Consulado o embajada de Chile",
+      "reviewed_at": "2026-08-03",
+      "url": "Fuente oficial a verificar por nacionalidad"
+    },
+    {
+      "id": "src-argentina-consular",
+      "title": "Autoridad consular de Argentina",
+      "institution": "Consulado o embajada de Argentina",
+      "reviewed_at": "2026-08-03",
+      "url": "Fuente oficial a verificar por nacionalidad"
+    },
+    {
+      "id": "src-salvador-consular",
+      "title": "Autoridad consular de El Salvador",
+      "institution": "Consulado o embajada de El Salvador",
+      "reviewed_at": "2026-08-03",
+      "url": "Fuente oficial a verificar por nacionalidad"
+    }
+  ]
+}

@@ -12,6 +12,20 @@ DESTINATIONS = [
     "brasil",
     "espana",
     "panama",
+    "chile",
+    "argentina",
+    "el salvador",
+    "santiago",
+    "buenos aires",
+    "san salvador",
+    "costa ballena",
+    "cola ballena",
+    "cocles",
+    "cockles",
+    "santa teresa",
+    "monteverde",
+    "tortuguero",
+    "puerto viejo",
     "manuel antonio",
     "la fortuna",
     "guanacaste",
@@ -48,6 +62,7 @@ class ConversationContext:
     travel_date: str | None = None
     preferences: str | None = None
     travelers: int | None = None
+    last_intent: str | None = None
     unresolved: list[str] = field(default_factory=list)
 
     def update(self, entities: dict[str, object]) -> None:
@@ -78,6 +93,10 @@ def extract_entities(text: str) -> dict[str, object]:
             entities["destination"] = destination.title()
     if "bogota" in clean:
         entities["destination"] = "Bogota"
+    if "cola ballena" in clean:
+        entities["destination"] = "Costa Ballena"
+    if "cockles" in clean:
+        entities["destination"] = "Cocles"
     for month in MONTHS:
         if re.search(rf"\b{month}\b", clean):
             entities["month"] = month.title()
@@ -88,7 +107,7 @@ def extract_entities(text: str) -> dict[str, object]:
         clean,
     )
     if date_match:
-        entities["travel_date"] = text.strip()
+        entities["travel_date"] = date_match.group(0)
     match = re.search(r"\b(\d{1,2})\s+(personas|viajeros|adultos|pasajeros)\b", clean)
     if match:
         entities["travelers"] = int(match.group(1))
@@ -111,7 +130,7 @@ def classify_intent(text: str) -> str:
         return "consultar_reserva"
     if any(word in clean for word in ["vacuna", "sanitario", "fiebre amarilla", "salud"]):
         return "consultar_requisito_sanitario"
-    if any(word in clean for word in ["visa", "migratorio", "entrada", "permiso"]):
+    if any(word in clean for word in ["visa", "migratorio", "entrada", "permiso", "requisito", "requerimiento"]):
         return "consultar_requisito_migratorio"
     if any(word in clean for word in ["cancelacion", "reembolso", "cambio", "politica"]):
         return "consultar_politica"
@@ -130,6 +149,31 @@ def respond(text: str, context: ConversationContext | None = None) -> dict[str, 
     context = context or ConversationContext()
     entities = extract_entities(text)
     clean = normalize(text)
+    if clean in {"si", "sí", "claro", "autorizo"} and context.last_intent == "solicitar_agente":
+        trip = ", ".join(
+            part
+            for part in [
+                f"destino {context.destination}" if context.destination else "",
+                f"fecha {context.travel_date or context.month}" if (context.travel_date or context.month) else "",
+                f"{context.travelers} personas" if context.travelers else "",
+                f"servicios: {context.preferences}" if context.preferences else "",
+            ]
+            if part
+        )
+        context.last_intent = "handoff_confirmado"
+        return {
+            "intent": "handoff_confirmado",
+            "entities": {},
+            "answer": f"Listo. Compartire con una persona agente este resumen: {trip or 'solicitud de viaje pendiente de detalle'}.",
+            "source": None,
+            "context": {
+                "destination": context.destination,
+                "month": context.month,
+                "travel_date": context.travel_date,
+                "preferences": context.preferences,
+                "travelers": context.travelers,
+            },
+        }
     if (
         not entities
         and not context.destination
@@ -186,6 +230,37 @@ def respond(text: str, context: ConversationContext | None = None) -> dict[str, 
             if not missing
             else f"Para orientarle necesito: {', '.join(missing)}. No comparta informacion completa de tarjeta o pasaporte."
         )
+    elif intent in {"consultar_politica", "consultar_requisito_migratorio", "consultar_requisito_sanitario"}:
+        trip = ", ".join(
+            part
+            for part in [
+                f"destino {context.destination}" if context.destination else "",
+                f"fecha {context.travel_date or context.month}" if (context.travel_date or context.month) else "",
+                f"{context.travelers} personas" if context.travelers else "",
+                f"servicios: {context.preferences}" if context.preferences else "",
+            ]
+            if part
+        )
+        prefix = f"Para su viaje ({trip}), " if trip else ""
+        if intent == "consultar_politica":
+            answer = (
+                f"{prefix}las politicas de cancelacion, cambios y reembolsos dependen del proveedor de vuelos, hotel y tours. "
+                "Antes de confirmar se debe validar penalidades, fecha limite de cancelacion y condiciones de reembolso. "
+                "No comparta datos completos de tarjeta por este medio."
+            )
+        elif intent == "consultar_requisito_sanitario":
+            answer = (
+                f"{prefix}los requisitos sanitarios son referenciales y pueden variar por origen, escalas y fecha. "
+                "Verifique vacunas o alertas con el Ministerio de Salud y la autoridad sanitaria del destino antes de comprar o viajar."
+            )
+        else:
+            country = {"Cancun": "Mexico", "Bogota": "Colombia", "Colombia": "Colombia"}.get(
+                context.destination or "", "el pais de destino"
+            )
+            answer = (
+                f"{prefix}los requisitos migratorios son referenciales. Verifique pasaporte vigente, posible visa, tiempo permitido de estadia "
+                f"y requisitos de ingreso con la autoridad consular o migratoria oficial de {country} antes del viaje."
+            )
     else:
         answer = answers[intent]
 
@@ -198,6 +273,7 @@ def respond(text: str, context: ConversationContext | None = None) -> dict[str, 
     elif intent == "consultar_requisito_migratorio":
         source = "Fuente prevista: DGME / autoridad consular - verificacion requerida"
 
+    context.last_intent = intent
     return {
         "intent": intent,
         "entities": entities,

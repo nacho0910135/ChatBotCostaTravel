@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from prototype_engine import ConversationContext, respond
 
 
@@ -19,6 +22,11 @@ CASES = [
 
 
 def main() -> None:
+    kb = json.loads(Path("knowledge_base.json").read_text(encoding="utf-8"))
+    assert kb["packages"] and all("price_usd_per_person" in p for p in kb["packages"])
+    assert kb["policies"]
+    assert kb["sources"]
+
     for question, expected in CASES:
         got = respond(question)["intent"]
         assert got == expected, f"{question!r}: expected {expected}, got {got}"
@@ -56,10 +64,26 @@ def main() -> None:
     assert ctx.destination == "Colombia"
     respond("18 de septimbre y quiero conocer el lugar posiblemente bogota", ctx)
     assert ctx.month == "Septiembre"
+    assert ctx.travel_date == "18 de septimbre"
     assert ctx.destination == "Bogota"
     service = respond("todo", ctx)
     assert service["intent"] == "solicitar_cotizacion"
     assert ctx.preferences == "todo"
+    policy = respond("Politicas de cancelacion", ctx)
+    assert "Bogota" in policy["answer"]
+    assert "Septiembre" in policy["answer"] or "septimbre" in policy["answer"]
+    requirement = respond("hay algun requerimiento?", ctx)
+    assert requirement["intent"] == "consultar_requisito_migratorio"
+    assert "Colombia" in requirement["answer"] or "Bogota" in requirement["answer"]
+
+    ctx = ConversationContext()
+    respond("Cancun 18 de septiembre para 2 personas", ctx)
+    requirement = respond("Requisitos de viaje", ctx)
+    assert "Mexico" in requirement["answer"]
+    respond("Hablar con una persona", ctx)
+    handoff = respond("si", ctx)
+    assert handoff["intent"] == "handoff_confirmado"
+    assert "Cancun" in handoff["answer"]
 
     print("18 pruebas ejecutadas: contexto de fecha y destino libre correcto.")
 
